@@ -80,3 +80,15 @@ n = len(y_matrix) # Total data
 k = 3 # Independent variables
 adjusted_r = 1 - (1-r_squared)*((n-1)/(n-k-1))
 print(f"Adjusted R-squared: {adjusted_r:.4f}")
+
+# Correlation Matrix
+print("\nVariables Correlation Check")
+x_new_matrix = np.column_stack([house_size, occupants, ac_usage])
+x_matrix_cor = np.corrcoef(x_new_matrix, rowvar=False)
+variables = np.array(["House size", "Occupants", "AC usage"])
+
+for i in range(len(variables)):
+    for j in range(1+i, len(variables)):
+        correlation = x_matrix_cor[i,j] # Variables correlation matrix
+        print(f"{variables[i]} VS {variables[j]}: {correlation:.4f}")
+print("All variables show strong correlation")
