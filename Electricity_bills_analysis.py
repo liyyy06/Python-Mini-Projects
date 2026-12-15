@@ -92,3 +92,15 @@ for i in range(len(variables)):
         correlation = x_matrix_cor[i,j] # Variables correlation matrix
         print(f"{variables[i]} VS {variables[j]}: {correlation:.4f}")
 print("All variables show strong correlation")
+
+# Variance Inflation Factor
+print("\nVariance Inflation Factor")
+# House size benchmark
+occ_ac_matrix = np.column_stack([np.ones(len(y_matrix)), occupants, ac_usage])
+print(occ_ac_matrix.shape)
+house_size_matrix = x_matrix[:, 1:2]
+occ_ac = np.linalg.lstsq(occ_ac_matrix, house_size_matrix, rcond=None)[0]
+print("Benchmark = House size")
+print("Estimated beta")
+print(f"Occupants = {occ_ac[1].item()}")
+print(f"AC usage = {occ_ac[2].item()}")
