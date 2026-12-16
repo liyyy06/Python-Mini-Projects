@@ -104,3 +104,11 @@ print("Benchmark = House size")
 print("Estimated beta")
 print(f"Occupants = {occ_ac[1].item()}")
 print(f"AC usage = {occ_ac[2].item()}")
+
+house_size_predict = occ_ac_matrix @ occ_ac
+house_size_mean = np.mean(house_size)
+sst = np.sum((house_size_matrix-house_size_mean)**2)
+sse = np.sum((house_size_matrix-house_size_predict)**2)
+r_house_size = 1 - (sse/sst)
+vif_housesize = 1/(1 - r_house_size)
+print(f"VIF = {vif_housesize}")
