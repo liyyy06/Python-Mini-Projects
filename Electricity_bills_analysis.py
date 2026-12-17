@@ -159,3 +159,14 @@ All three regression coefficients are positive, suggesting that larger house siz
 However, the correlation matrix and VIF analysis reveal substantial multicollinearity among the independent variables. House size has the highest VIF (68.9979), followed by AC usage (37.9406) and occupants (13.8647). 
 This indicates that the individual contribution of each predictor may be difficult to estimate reliably.
 Therefore, although the model demonstrates a strong fit to the training dataset, further diagnostic analysis is necessary before drawing stronger conclusions.""")
+
+# Ridge regression
+y = y_matrix
+x = x_matrix
+# Data split
+x_train = x[:9]
+x_val = x[9:14]
+x_test = x[14:20]
+y_train = x[:9]
+y_val = x[9:14]
+y_test = x[14:20]
