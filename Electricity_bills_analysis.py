@@ -170,3 +170,14 @@ x_test = x[14:20]
 y_train = x[:9]
 y_val = x[9:14]
 y_test = x[14:20]
+
+x_mean = np.mean(x_train[:, 1:], axis=0)
+x_std = np.std(x_train[:, 1:], axis=0, ddof=0)
+
+x_train_scaled = (x_train[:,1:]-x_mean)/x_std
+x_val_sclaled = (x_val[:,1:]-x_mean)/x_std
+x_test_scaled = (x_test[:,1:]-x_mean)/x_std
+
+x_train = np.column_stack([np.ones(len(x_train)), x_train_scaled])
+x_val = np.column_stack([np.ones(len(x_val)), x_val_sclaled])
+x_test = np.column_stack([np.ones(len(x_test)), x_test_scaled])
