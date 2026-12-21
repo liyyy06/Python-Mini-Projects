@@ -45,4 +45,27 @@ asset_price = np.array([btc_price, eth_price, spy_price, gold_price])
 asset_name = np.array(["BTC", "ETH", "SPY", "Gold"])
 
 simple_return = (asset_price[:, 1:]-asset_price[:, :-1])/asset_price[:, :-1]
-print(simple_return)
+y_matrix = np.column_stack([simple_return[0]])
+x_matrix = np.column_stack([np.ones(len(y_matrix)), simple_return[1], simple_return[2], simple_return[3]])
+coef = np.linalg.lstsq(x_matrix, y_matrix, rcond=None)[0]
+
+print("\n=== Multi Linear Regression Model ===")
+print("Assume BTC as Y, ETH as X1, SPY as X2, Gold as X3")
+print(f"Y = {coef[0].item()} + {coef[1].item()}X1 + {coef[2].item()}X2 + {coef[3].item()}X3 + e")
+y_predict = x_matrix @ coef
+
+print("Model Analysis")
+mae = np.mean(np.abs(y_matrix-y_predict))
+print(f"Mean Absolute Error = {mae*100:.4f} Percentage Point")
+rmse = np.sqrt(np.mean((y_matrix-y_predict)**2))
+print(f"Root Mean Squared Error = {rmse*100:.4f} Percentage Point")
+
+y_mean = np.mean(y_matrix)
+sst = np.sum((y_matrix-y_mean)**2)
+sse = np.sum((y_matrix-y_predict)**2)
+r_squared = 1 - (sse/sst)
+print(f"R-squared = {r_squared*100:.2f}%")
+n = len(btc_price)
+k = (len(asset_price))-1
+adjusted_r = 1 - (1-r_squared)*((n-1)/(n-k-1))
+print(f"Adjusted R-squared = {adjusted_r*100:.2f}%")
