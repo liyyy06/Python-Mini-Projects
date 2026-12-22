@@ -69,3 +69,39 @@ n = len(btc_price)
 k = (len(asset_price))-1
 adjusted_r = 1 - (1-r_squared)*((n-1)/(n-k-1))
 print(f"Adjusted R-squared = {adjusted_r*100:.2f}%")
+
+# Ridge regression
+# Data split
+x_train = x_matrix[:19, 1:]
+x_val = x_matrix[19:27, 1:]
+x_test = x_matrix[27:, 1:]
+y_train = y_matrix[:19]
+y_val = y_matrix[19:27]
+y_test = y_matrix[27:]
+
+# Standardization
+x_mean = np.mean(x_train, axis=0)
+x_std = np.std(x_train, axis=0)
+
+x_train_scaled = (x_train-x_mean)/x_std
+x_val_scaled = (x_val-x_mean)/x_std
+x_test_scaled = (x_test-x_mean)/x_std
+
+x_train_ridge = np.column_stack([np.ones(len(x_train_scaled)), x_train_scaled])
+x_val_ridge = np.column_stack([np.ones(len(x_val_scaled)), x_val_scaled])
+x_test_ridge = np.column_stack([np.ones(len(x_test_scaled)), x_test_scaled])
+
+penalty_matrix = np.eye(x_train_ridge.shape[1])
+penalty_matrix[0,0] = 0
+
+lambda_value = 1
+ridge_coef = np.linalg.solve(x_train_ridge.T @ x_train_ridge + lambda_value*penalty_matrix, x_train_ridge.T @ y_train)
+
+y_val_predict = x_val_ridge @ ridge_coef
+
+#Analysis
+mae = np.mean(np.abs(y_val - y_val_predict))
+rmse = np.sqrt(np.mean((y_val - y_val_predict)**2))
+
+print(f"Validation MAE = {mae}")
+print(f"Validation RMSE = {rmse}")
