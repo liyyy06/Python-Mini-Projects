@@ -94,14 +94,35 @@ x_test_ridge = np.column_stack([np.ones(len(x_test_scaled)), x_test_scaled])
 penalty_matrix = np.eye(x_train_ridge.shape[1])
 penalty_matrix[0,0] = 0
 
-lambda_value = 1
-ridge_coef = np.linalg.solve(x_train_ridge.T @ x_train_ridge + lambda_value*penalty_matrix, x_train_ridge.T @ y_train)
+# lambda_value = 1
+# ridge_coef = np.linalg.solve(x_train_ridge.T @ x_train_ridge + lambda_value*penalty_matrix, x_train_ridge.T @ y_train)
 
-y_val_predict = x_val_ridge @ ridge_coef
+# y_val_predict = x_val_ridge @ ridge_coef
 
-#Analysis
-mae = np.mean(np.abs(y_val - y_val_predict))
-rmse = np.sqrt(np.mean((y_val - y_val_predict)**2))
+# #Analysis
+# mae = np.mean(np.abs(y_val - y_val_predict))
+# rmse = np.sqrt(np.mean((y_val - y_val_predict)**2))
 
-print(f"Validation MAE = {mae}")
-print(f"Validation RMSE = {rmse}")
+# print(f"Validation MAE = {mae}")
+# print(f"Validation RMSE = {rmse}")
+
+print("\nLambda")
+all_mae = []
+lambda_values = np.array([0.0001, 0.001, 0.01, 0.1, 1, 10, 100])
+for i in lambda_values:
+    lambda_value = i
+    ridge_coef = np.linalg.solve(x_train_ridge.T @ x_train_ridge + lambda_value*penalty_matrix, x_train_ridge.T @ y_train)
+    y_val_predict = x_val_ridge @ ridge_coef
+    #Analysis
+    mae = np.mean(np.abs(y_val - y_val_predict))
+    all_mae.append(mae)
+    rmse = np.sqrt(np.mean((y_val - y_val_predict)**2))
+lowest_mae = np.argmin(all_mae)
+print(f"Best lambda =", {lambda_values[lowest_mae].item()})
+
+lambda_value = 0.1
+final_coef = np.linalg.solve(x_train_ridge.T @ x_train_ridge + lambda_value*penalty_matrix, x_train_ridge.T @ y_train)\
+
+print("Ridge Regression Model")
+print(f"Y = {final_coef[0].item()} + {final_coef[1].item()}X1 + {final_coef[2].item()}X2 + {final_coef[3].item()}X3 + e")
+print(f"Mean Absolute Error = {all_mae[3]*100:.4f} Percentage Point")
