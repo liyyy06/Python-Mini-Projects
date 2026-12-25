@@ -47,30 +47,7 @@ asset_name = np.array(["BTC", "ETH", "SPY", "Gold"])
 simple_return = (asset_price[:, 1:]-asset_price[:, :-1])/asset_price[:, :-1]
 y_matrix = np.column_stack([simple_return[0]])
 x_matrix = np.column_stack([np.ones(len(y_matrix)), simple_return[1], simple_return[2], simple_return[3]])
-coef = np.linalg.lstsq(x_matrix, y_matrix, rcond=None)[0]
 
-print("\n=== Multi Linear Regression Model ===")
-print("Assume BTC as Y, ETH as X1, SPY as X2, Gold as X3")
-print(f"Y = {coef[0].item()} + {coef[1].item()}X1 + {coef[2].item()}X2 + {coef[3].item()}X3 + e")
-y_predict = x_matrix @ coef
-
-print("Model Analysis")
-mae = np.mean(np.abs(y_matrix-y_predict))
-print(f"Mean Absolute Error = {mae*100:.4f} Percentage Point")
-rmse = np.sqrt(np.mean((y_matrix-y_predict)**2))
-print(f"Root Mean Squared Error = {rmse*100:.4f} Percentage Point")
-
-y_mean = np.mean(y_matrix)
-sst = np.sum((y_matrix-y_mean)**2)
-sse = np.sum((y_matrix-y_predict)**2)
-r_squared = 1 - (sse/sst)
-print(f"R-squared = {r_squared*100:.2f}%")
-n = len(btc_price)
-k = (len(asset_price))-1
-adjusted_r = 1 - (1-r_squared)*((n-1)/(n-k-1))
-print(f"Adjusted R-squared = {adjusted_r*100:.2f}%")
-
-# Ridge regression
 # Data split
 x_train = x_matrix[:19, 1:]
 x_val = x_matrix[19:27, 1:]
@@ -87,6 +64,33 @@ x_train_scaled = (x_train-x_mean)/x_std
 x_val_scaled = (x_val-x_mean)/x_std
 x_test_scaled = (x_test-x_mean)/x_std
 
+x_train_ols = np.column_stack([np.ones(len(x_train_scaled)), x_train_scaled])
+x_val_ols = np.column_stack([np.ones(len(x_val_scaled)), x_val_scaled])
+x_test_ols = np.column_stack([np.ones(len(x_test_scaled)), x_test_scaled])
+coef = np.linalg.lstsq(x_train_ols, y_train, rcond=None)[0]
+
+print("\n=== Multi Linear Regression Model ===")
+print("Assume BTC as Y, ETH as X1, SPY as X2, Gold as X3")
+print(f"Y = {coef[0].item()} + {coef[1].item()}X1 + {coef[2].item()}X2 + {coef[3].item()}X3 + e")
+y_predict = x_val_ols @ coef
+
+print("Model Analysis")
+mae = np.mean(np.abs(y_val-y_predict))
+print(f"Mean Absolute Error = {mae*100:.4f} Percentage Point")
+rmse = np.sqrt(np.mean((y_val-y_predict)**2))
+print(f"Root Mean Squared Error = {rmse*100:.4f} Percentage Point")
+
+y_mean = np.mean(y_matrix)
+sst = np.sum((y_val-y_mean)**2)
+sse = np.sum((y_val-y_predict)**2)
+r_squared = 1 - (sse/sst)
+print(f"R-squared = {r_squared*100:.2f}%")
+n = len(btc_price)
+k = (len(asset_price))-1
+adjusted_r = 1 - (1-r_squared)*((n-1)/(n-k-1))
+print(f"Adjusted R-squared = {adjusted_r*100:.2f}%")
+
+# Ridge regression
 x_train_ridge = np.column_stack([np.ones(len(x_train_scaled)), x_train_scaled])
 x_val_ridge = np.column_stack([np.ones(len(x_val_scaled)), x_val_scaled])
 x_test_ridge = np.column_stack([np.ones(len(x_test_scaled)), x_test_scaled])
@@ -94,20 +98,9 @@ x_test_ridge = np.column_stack([np.ones(len(x_test_scaled)), x_test_scaled])
 penalty_matrix = np.eye(x_train_ridge.shape[1])
 penalty_matrix[0,0] = 0
 
-# lambda_value = 1
-# ridge_coef = np.linalg.solve(x_train_ridge.T @ x_train_ridge + lambda_value*penalty_matrix, x_train_ridge.T @ y_train)
-
-# y_val_predict = x_val_ridge @ ridge_coef
-
-# #Analysis
-# mae = np.mean(np.abs(y_val - y_val_predict))
-# rmse = np.sqrt(np.mean((y_val - y_val_predict)**2))
-
-# print(f"Validation MAE = {mae}")
-# print(f"Validation RMSE = {rmse}")
-
-print("\nLambda")
+# print("\nLambda")
 all_mae = []
+all_rmse = []
 lambda_values = np.array([0.0001, 0.001, 0.01, 0.1, 1, 10, 100])
 for i in lambda_values:
     lambda_value = i
@@ -117,12 +110,36 @@ for i in lambda_values:
     mae = np.mean(np.abs(y_val - y_val_predict))
     all_mae.append(mae)
     rmse = np.sqrt(np.mean((y_val - y_val_predict)**2))
+    all_rmse.append(rmse)
 lowest_mae = np.argmin(all_mae)
-print(f"Best lambda =", {lambda_values[lowest_mae].item()})
+# print(f"Best lambda =", {lambda_values[lowest_mae].item()})
 
-lambda_value = 0.1
+lambda_value = 0.1 # Index 3
 final_coef = np.linalg.solve(x_train_ridge.T @ x_train_ridge + lambda_value*penalty_matrix, x_train_ridge.T @ y_train)\
 
-print("Ridge Regression Model")
+print("\n=== Ridge Regression Model ===")
 print(f"Y = {final_coef[0].item()} + {final_coef[1].item()}X1 + {final_coef[2].item()}X2 + {final_coef[3].item()}X3 + e")
 print(f"Mean Absolute Error = {all_mae[3]*100:.4f} Percentage Point")
+print(f"Root Mean Squared Error = {all_rmse[3]*100:.4f} Percentage Point")
+
+# Testing
+ols_test_predict = x_test_ols @ coef
+ridge_test_predict = x_test_ridge @ final_coef
+
+mae_ols = np.mean(np.abs(y_test-ols_test_predict))
+rmse_ols = np.sqrt(np.mean((y_test-ols_test_predict)**2))
+mae_ridge = np.mean(np.abs(y_test-ridge_test_predict))
+rmse_ridge = np.sqrt(np.mean((y_test-ridge_test_predict)**2))
+
+print("\nTesting")
+print("Linear Regression Model")
+print(f"Mean Absolute Error = {mae_ols*100:.4f} Percentage Point")
+print(f"Root Mean Squared Error = {rmse_ols*100:.4f} Percentage Point")
+print("\nRidge Regression Model")
+print(f"Mean Absolute Error = {mae_ridge*100:.4f} Percentage Point")
+print(f"Root Mean Squared Error = {rmse_ridge*100:.4f} Percentage Point")
+
+print("\n== Result ==")
+print("Ridge Regression Model has smaller Mean Absolute Error than Linear Regression Model")
+print("It means Ridge Regression Model has a smaller error, but we can't assumme that Ridge Regression Model is better than Linear Regression Model")
+print("After validate using test data, Ridge Regression Model still shows smaller Mean Absoulte Error and Root Mean Squared Error than Linear Regression Model")
