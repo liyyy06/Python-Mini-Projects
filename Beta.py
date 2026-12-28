@@ -29,6 +29,16 @@ variance = np.var(simple_return[1], ddof=1)
 
 static_beta = btc_spy_covariance/variance
 print(f"Static beta = {static_beta}") # 
-print(f"Every 1 percentage point change in SPY, using average historical sensitivity of BTC will move by {static_beta:.4f} percentage point")
+print(f"Every 1 percentage point change in SPY, using average historical sensitivity of BTC tends to move on average by {static_beta:.4f} percentage point")
 
 # Rolling beta calculation
+w = 5
+r_spy = np.array(simple_return[1])
+r_btc = np.array(simple_return[0])
+for t in range(w, len(simple_return[1]) +1):
+    x = r_spy[t-w:t]
+    y = r_btc[t-w:t]
+    dx = x - x.mean()
+    dy = y - y.mean()
+    beta = np.sum(dx*dy)/np.sum(dx**2)
+    print(f"Period {t} = {beta}") # Per period using 5 data
