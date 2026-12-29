@@ -1,5 +1,6 @@
 import numpy as np
 
+print("===== STATIC ALPHA & BETA VS ROLLING ALPHA & BETA =====")
 # BTC price (USD) - Target
 btc_price = np.array([
     42000, 43500, 42800, 45100, 46800, 45500,
@@ -26,15 +27,26 @@ simple_return = (asset[:, 1:]-asset[:, :-1])/asset[:, :-1]
 # Static beta calculation
 btc_spy_covariance = np.cov(simple_return[0], simple_return[1], ddof=1)[0,1]
 variance = np.var(simple_return[1], ddof=1)
+r_spy = np.array(simple_return[1])
+r_btc = np.array(simple_return[0])
+x_matrix = np.column_stack([np.ones(len(r_spy)), r_spy])
+y_matrix = np.column_stack(r_btc)
 
-static_beta = btc_spy_covariance/variance
-print(f"Static beta = {static_beta}") # 
+static_beta = btc_spy_covariance/variance # Static beta
+print(f"\nStatic beta = {static_beta}") # 
 print(f"Every 1 percentage point change in SPY, using average historical sensitivity of BTC tends to move on average by {static_beta:.4f} percentage point")
+btc_mean = np.mean(r_btc)
+spy_mean = np.mean(r_spy)
+static_alpha = btc_mean - (static_beta*spy_mean) # Static alpha
+print(f"Static alpha = {static_alpha}")
+y_predict = static_alpha + (static_beta*r_spy)
+mae = np.mean(np.abs(y_matrix - y_predict))
+rmse = np.sqrt(np.mean((y_matrix - y_predict)**2))
+print(f"Mean Absolute Error = {mae}")
+print(f"Root Mean Squared Error = {rmse}")
 
 # Rolling beta calculation
 w = 5
-r_spy = np.array(simple_return[1])
-r_btc = np.array(simple_return[0])
 for t in range(w, len(simple_return[1]) +1):
     x = r_spy[t-w:t]
     y = r_btc[t-w:t]
