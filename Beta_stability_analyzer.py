@@ -1,6 +1,7 @@
 import numpy as np
 
 print("===== STATIC ALPHA & BETA VS ROLLING ALPHA & BETA =====")
+print("Which one is better?")
 # BTC price (USD) - Target
 btc_price = np.array([
     42000, 43500, 42800, 45100, 46800, 45500,
@@ -46,11 +47,24 @@ print(f"Mean Absolute Error = {mae}")
 print(f"Root Mean Squared Error = {rmse}")
 
 # Rolling beta calculation
+print("\nRolling alpha and beta are not shown")
 w = 5
-for t in range(w, len(simple_return[1]) +1):
+errors = []
+for t in range(w, len(r_spy)):
     x = r_spy[t-w:t]
     y = r_btc[t-w:t]
     dx = x - x.mean()
     dy = y - y.mean()
     beta = np.sum(dx*dy)/np.sum(dx**2)
-    print(f"Period {t} = {beta}") # Per period using 5 data
+    # Per period using 5 data
+    rolling_alpha = y.mean() - (beta*x.mean())
+    errors.append(r_btc[t] - (rolling_alpha + beta * r_spy[t]))
+
+errors = np.array(errors)
+static_errors = r_btc[w:] - y_predict[w:]
+
+mae = np.mean(np.abs(static_errors))
+rmse = np.sqrt(np.mean((static_errors)**2))
+
+print(f"Mean Absolute Error = {mae}")
+print(f"Root Mean Squared Error = {rmse}")
